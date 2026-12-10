@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f2ea" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nomad" />
+  <meta name="application-name" content="Nomad" />
+  <meta name="author" content="César Ceballos - Nomad by Chisparo (jacecesarceballos@gmail.com)" />
+  <meta name="description" content="Nomad by Chisparo — Comparador de ofertas reales de vuelos, paquetes Vuelo + Hotel, Todo Incluido, Europa del Norte y cruceros desde León, Guanajuato (BJX)." />
+  <title>Nomad</title>
+  <link rel="manifest" href="./nomad-manifest.json?v=20" />
+  <link rel="icon" href="./icons/nomad-v12-192.png" />
+  <link rel="apple-touch-icon" href="./icons/nomad-v12-180.png" />
+  <link rel="stylesheet" href="./styles.css?v=20" />
+</head>
+<body>
+  <!-- ENCABEZADO CÁLIDO CON LOGO OFICIAL (EL LOGO MANTIENE BY CHISPARO Y LA APP SE LLAMA NOMAD) -->
+  <header class="topbar">
+    <div class="brand" id="brandCoverBtn" title="Ver portada e instalar Nomad">
+      <div class="brand-logo-orbit">
+        <img src="./nomad-v12-logo.jpg" alt="Nomad" class="brand-logo" />
+      </div>
+      <div style="min-width:0;">
+        <h1 class="brand-title">Nomad</h1>
+        <p class="brand-sub">Viajes reales desde León (BJX) y Cruceros &lt;$1,000 USD</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-soft owner-only-ctrl" id="btnOpenPhotoPickerTop" title="Solo Dueño: Elegir fotos oficiales de cada ciudad">
+        🖼️ <span class="desktop-only-txt">Fotos</span>
+      </button>
+      <button class="btn btn-soft owner-only-ctrl" id="btnOpenAgencyTop" title="Solo Dueño: Agencia de viajes y comisiones Ruta A">
+        💼 <span class="desktop-only-txt">Agencia</span>
+      </button>
+      <button class="btn btn-soft" id="btnTopSavedQuick" title="Ver mis viajes guardados">
+        ⭐ <span id="topSavedCountBadge">0</span>
+      </button>
+      <button class="btn btn-gold" id="btnInstallApp" title="Agregar o actualizar Nomad en tu celular">
+        ⬇️ <span id="installBtnTxt" class="desktop-only-txt">Instalar</span>
+      </button>
+      <button class="btn btn-soft" id="btnFamilyAlerts" title="Agregar niños o más adultos">
+        👥 <span id="familyBtnLabel">2 Adultos</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PORTADA EDITORIAL CÁLIDA CON FOTOGRAFÍA NANO BANANA -->
+    <section class="hero-editorial" id="heroCoverStrip">
+      <img src="./assets/nomad-warm-hero.jpg" alt="Terraza mediterránea Nomad" class="hero-editorial-bg" />
+      <div class="hero-editorial-scrim"></div>
+      <div class="hero-editorial-content">
+        <div class="hero-editorial-left">
+          <div class="hero-cover-emblem-wrap" id="heroEmblemTap" title="Toca para instalar Nomad en tu celular">
+            <img src="./nomad-v12-logo.jpg" alt="Logo Nomad" class="hero-cover-emblem" />
+          </div>
+          <div class="hero-cover-copy">
+            <div class="hero-cover-kicker">✈️ Salidas desde León, Guanajuato (BJX)</div>
+            <div class="hero-cover-headline">Viajes con precios verídicos listos para reservar</div>
+            <div class="hero-cover-sub">
+              <span>Viajeros:</span>
+              <button type="button" class="inline-pax-pill" id="btnEditPaxInline">
+                <span id="inlinePaxSummaryTxt">2 Adultos · ➕ Agregar Niños / Adultos</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-quick-tools">
+          <button type="button" class="hero-tool-pill" id="btnHeroNorthEurope">
+            ❄️ Vuelos a Europa del Norte
+          </button>
+          <button type="button" class="hero-tool-pill" id="btnHeroSoloVueloQuick">
+            ✈️ Solo vuelo
+          </button>
+          <button type="button" class="hero-tool-pill owner-only-ctrl" id="btnHeroPhotoPicker">
+            🖼️ Elegir fotos
+          </button>
+          <button type="button" class="hero-tool-pill owner-only-ctrl" id="btnHeroAgencyGuide">
+            💼 Agencia
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA DE SECCIONES Y FILTROS SENCILLOS -->
+    <section class="simple-bar">
+      <div class="region-switch desktop-region-tabs" style="flex-wrap:wrap;">
+        <button class="region-btn active" data-mode="usa_4n" id="btnModeUsa">🇺🇸🇨🇦 EE.UU. y Canadá</button>
+        <button class="region-btn" data-mode="mexico_ai" id="btnModeMexAi">🏖️ Cancún y Cabos</button>
+        <button class="region-btn" data-mode="europe_guru" id="btnModeEur">🇪🇺 Europa (7 y 10d)</button>
+        <button class="region-btn" data-mode="northern_europe_flights" id="btnModeNorthEur">
+          ❄️ Vuelos a Europa del Norte <span id="northEurTabLiveBadge" style="font-size:0.75rem; font-weight:700; margin-left:4px;"></span>
+        </button>
+        <button class="region-btn" data-mode="japan_couple" id="btnModeJapan">
+          🇯🇵 Japón <span id="japanTabLiveBadge" style="font-size:0.75rem; font-weight:700; margin-left:4px;"></span>
+        </button>
+        <button class="region-btn" data-mode="cruises_u1000" id="btnModeCruises">
+          🚢 Cruceros (&lt;$1,000 USD)
+        </button>
+        <button class="region-btn" data-mode="saved_trips" id="btnModeSaved">
+          ⭐ Guardados <span id="savedTabCountDesktop" style="font-size:0.76rem; font-weight:800; margin-left:3px;">(0)</span>
+        </button>
+      </div>
+
+      <!-- Controles limpios para Vuelo + Hotel -->
+      <div class="search-controls" id="flightHotelControlsWrap">
+        <div class="origin-lock-wrap" id="originLockWrap">
+          <select id="selOriginHub" class="clean-select origin-select-leon" title="Aeropuerto de salida (siempre León, Guanajuato salvo que tú lo cambies)">
+            <option value="BJX" selected>📍 Salida: León, Guanajuato (BJX)</option>
+            <option value="GDL">✈️ Cambiar salida: Guadalajara (GDL)</option>
+            <option value="QRO">✈️ Cambiar salida: Querétaro (QRO)</option>
+            <option value="MEX">✈️ Cambiar salida: CDMX (MEX)</option>
+            <option value="MTY">✈️ Cambiar salida: Monterrey (MTY)</option>
+          </select>
+          <button class="btn-reset-leon" id="btnResetLeonOrigin" style="display:none;" title="Volver a salir desde León, Guanajuato (BJX)">
+            ↩️ Volver a León
+          </button>
+        </div>
+
+        <select id="selMonthQuick" class="clean-select" title="Fechas más baratas o mes específico"></select>
+
+        <div class="region-switch" id="topDaysToggleWrap">
+          <button class="region-btn active" id="btnFocus4d" style="padding:7px 12px; font-size:0.8rem;">4 Días</button>
+          <button class="region-btn" id="btnFocus7d" style="padding:7px 12px; font-size:0.8rem;">7 Días</button>
+        </div>
+
+        <button type="button" class="btn-solo-vuelo-toggle" id="btnToggleSoloVueloBar" title="Ver únicamente precios de vuelo o paquete Vuelo + Hotel">
+          ✈️ Solo vuelo
+        </button>
+
+        <div class="trip-type-switch" id="soloVueloTripSwitch" style="display:none;" role="group" aria-label="Tipo de vuelo">
+          <button type="button" class="trip-type-pill active" data-trip-type="roundtrip" id="btnBarRoundTrip">🔄 Ida y vuelta</button>
+          <button type="button" class="trip-type-pill" data-trip-type="oneway" id="btnBarOneWay">➡️ Solo ida</button>
+        </div>
+
+        <button class="btn btn-gold" id="btnScanNow">
+          🔍 Actualizar precios
+        </button>
+      </div>
+
+      <!-- BUSCADOR ESPECIALIZADO DE CRUCEROS (<$1,000 USD POR PERSONA · PURO CRUCERO) -->
+      <div class="cruise-search-bar" id="cruiseSearchControlsWrap" style="display:none; width:100%;">
+        <div class="cruise-search-grid">
+          <select id="selCruiseLine" class="clean-select" title="Filtrar por naviera">
+            <option value="ALL" selected>🚢 Navieras: Norwegian, Royal, MSC y Princess</option>
+            <option value="ncl">🟦 Norwegian Cruise Line</option>
+            <option value="royal">👑 Royal Caribbean</option>
+            <option value="msc">⚓ MSC Cruceros</option>
+            <option value="princess">💎 Princess Cruises</option>
+          </select>
+
+          <select id="selCruiseMaxUsd" class="clean-select" title="Tope máximo en dólares por persona (puro crucero)">
+            <option value="1000" selected>💵 Tope: Menos de $1,000 USD p/p (Puro Crucero)</option>
+            <option value="850">💵 Menos de $850 USD p/p</option>
+            <option value="700">💵 Menos de $700 USD p/p</option>
+            <option value="550">💵 Gangas menos de $550 USD p/p</option>
+          </select>
+
+          <input
+            type="search"
+            id="inpCruiseSearch"
+            class="clean-input"
+            placeholder="🔎 Buscar destino, barco o puerto (Alaska, Islandia, Báltico, Mediterráneo...)"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- MOTOR HORARIO DISCRETO + PORTALES CONFIABLES -->
+    <section class="hourly-bookmarks-panel" aria-label="Portales confiables y actualización cada hora">
+      <div class="hourly-status-row">
+        <div class="hourly-live-pill" id="hourlySyncBadge">
+          <span class="hourly-dot"></span>
+          <span id="hourlySyncText">🔄 Precios verificados cada hora · Sin descuentos ficticios</span>
+        </div>
+        <button class="hourly-refresh-mini" id="btnHourlyRefreshNow" title="Actualizar todas las ofertas">
+          🔄 Sincronizar ahora
+        </button>
+      </div>
+      <div class="trusted-bookmarks-bar" id="trustedBookmarksBar"></div>
+    </section>
+
+    <!-- BUSCADOR RÁPIDO POR PRESUPUESTO TOTAL DEL GRUPO -->
+    <section class="budget-explorer-bar" id="budgetExplorerBar" aria-label="Filtrar viajes por presupuesto total"></section>
+
+    <!-- FILTROS RÁPIDOS DESLIZABLES -->
+    <div class="reco-bar"></div>
+
+    <!-- RECOMENDACIÓN #1 DESTACADA -->
+    <div id="topRecommendationArea"></div>
+
+    <!-- PROGRESO EN VIVO -->
+    <div class="scan-banner" id="scanBanner">
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+        <strong id="scanStatusTitle">🔍 Consultando tarifas reales desde León (BJX)...</strong>
+        <span id="scanStatusCount"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="scanProgressFill"></div>
+      </div>
+    </div>
+
+    <!-- TARJETAS DE CIUDADES O CRUCEROS -->
+    <section class="deals-grid" id="dealsGrid"></section>
+
+    <!-- BOTONES INFERIORES AL FINAL DE INICIO: COMPARTIR POR WHATSAPP Y AGREGAR FÁCIL AL CELULAR -->
+    <section class="bottom-whatsapp-share-box" aria-label="Compartir aplicación por WhatsApp e instalar en celular">
+      <div class="bottom-wa-copy">
+        <div class="bottom-wa-title">💬 Comparte o instala Nomad en 1 toque</div>
+        <div class="bottom-wa-sub">Comparte únicamente el enlace limpio de la aplicación por WhatsApp o agrégala a tu celular fácilmente.</div>
+      </div>
+      <div class="bottom-share-btns-wrap">
+        <button type="button" class="btn-whatsapp-bottom-share" id="btnShareWhatsAppBottom">
+          <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true" style="flex-shrink:0;">
+            <path d="M16.04 3C8.85 3 3.02 8.83 3.02 16.02c0 2.3.6 4.54 1.74 6.52L3 29l6.65-1.74a13 13 0 0 0 6.39 1.68h.01c7.18 0 13.01-5.83 13.01-13.02A13.02 13.02 0 0 0 16.04 3zm7.62 18.61c-.32.9-1.87 1.72-2.6 1.83-.68.1-1.54.15-2.49-.15-.58-.18-1.32-.43-2.27-.84-4-1.73-6.61-5.76-6.81-6.03-.2-.26-1.63-2.17-1.63-4.14 0-1.97 1.03-2.94 1.4-3.34.36-.4.8-.5 1.06-.5.27 0 .53 0 .77.01.25.01.58-.09.9.69.33.8 1.13 2.76 1.23 2.96.1.2.17.43.03.7-.13.26-.2.43-.4.66-.2.24-.42.53-.6.71-.2.2-.41.41-.18.81.24.4 1.04 1.72 2.24 2.79 1.54 1.37 2.84 1.8 3.24 2 .4.2.63.17.87-.1.23-.27 1-1.17 1.26-1.57.27-.4.54-.33.9-.2.37.13 2.34 1.1 2.74 1.3.4.2.66.3.76.47.1.16.1.96-.22 1.86z"/>
+          </svg>
+          <span>Compartir por medio de WhatsApp</span>
+        </button>
+        <button type="button" class="btn-easy-phone-add" id="btnEasyShareAddApp">
+          📲 Compartir / Agregar App al Celular
+        </button>
+      </div>
+    </section>
+
+    <footer class="nomad-legal-footer">
+      <strong>Nomad by Chisparo</strong> · Comparador independiente de ofertas reales de viaje desde León, Guanajuato (BJX).
+      Algunos enlaces a portales asociados (Booking.com, Trip.com, Expedia, Kayak, Skyscanner, CruiseDirect) pueden ser enlaces de afiliado sin costo adicional para el viajero.
+      Contacto y verificación del sitio: <span>jacecesarceballos@gmail.com</span>
+    </footer>
+  </main>
+
+  <!-- BARRA INFERIOR FIJA PARA CELULAR (7 SECCIONES INCLUYENDO VUELOS A EUROPA DEL NORTE) -->
+  <nav class="mobile-bottom-nav" aria-label="Secciones principales">
+    <button class="mob-nav-btn active" data-mode="usa_4n" id="mobTabUsa">
+      <span class="mob-nav-icon">🇺🇸🇨🇦</span>
+      <span class="mob-nav-txt">EE.UU.</span>
+    </button>
+    <button class="mob-nav-btn" data-mode="mexico_ai" id="mobTabMex">
+      <span class="mob-nav-icon">🏖️</span>
+      <span class="mob-nav-txt">Todo Incl.</span>
+    </button>
+    <button class="mob-nav-btn" data-mode="europe_guru" id="mobTabEur">
+      <span class="mob-nav-icon">🇪🇺</span>
+      <span class="mob-nav-txt">Europa</span>
+    </button>
+    <button class="mob-nav-btn" data-mode="northern_europe_flights" id="mobTabNorthEur">
+      <span class="mob-nav-icon">❄️</span>
+      <span class="mob-nav-txt">N. Europa</span>
+      <span class="mob-japan-sub" id="mobNorthEurSub">8 y 10d</span>
+    </button>
+    <button class="mob-nav-btn" data-mode="japan_couple" id="mobTabJap">
+      <span class="mob-nav-icon">🇯🇵</span>
+      <span class="mob-nav-txt">Japón</span>
+      <span class="mob-japan-sub" id="mobJapanLiveSub">10+ Días</span>
+    </button>
+    <button class="mob-nav-btn" data-mode="cruises_u1000" id="mobTabCruises">
+      <span class="mob-nav-icon">🚢</span>
+      <span class="mob-nav-txt">Cruceros</span>
+      <span class="mob-japan-sub">&lt;$1k USD</span>
+    </button>
+    <button class="mob-nav-btn" data-mode="saved_trips" id="mobTabSaved">
+      <span class="mob-nav-icon">⭐</span>
+      <span class="mob-nav-txt">Guardados</span>
+      <span class="mob-japan-sub" id="mobSavedSubCount">0 viajes</span>
+    </button>
+  </nav>
+
+  <!-- PANTALLA INICIAL AL ABRIR LA APP: ¿PARA CUÁNTAS PERSONAS ES EL VIAJE? -->
+  <div class="modal-backdrop" id="welcomeTravelersModal">
+    <div class="modal-card" style="max-width:510px;">
+      <div style="text-align:center; margin-bottom:14px;">
+        <img src="./nomad-v12-logo.jpg" alt="Nomad" id="welcomeLogoSecretTap" style="width:88px; height:88px; border-radius:20px; object-fit:contain; background:#ffffff; padding:4px; border:1px solid var(--border); box-shadow:var(--shadow-sm);" />
+        <h2 style="margin:10px 0 4px; font-size:1.18rem; color:var(--text-main);">¿Para cuántas personas es el viaje?</h2>
+        <p style="margin:0; font-size:0.82rem; color:var(--text-secondary);">Cotizamos vuelos, hoteles con impuestos y cruceros exactos para tu grupo.</p>
+      </div>
+
+      <div style="display:grid; gap:12px;">
+        <div class="welcome-presets-grid">
+          <button type="button" class="preset-pax-btn active" data-adults="2" data-kids="">💑 2 Adultos (Base)</button>
+          <button type="button" class="preset-pax-btn" data-adults="2" data-kids="8">👨‍👩‍👧 + 1 Niño</button>
+          <button type="button" class="preset-pax-btn" data-adults="2" data-kids="8,11">👨‍👩‍👧‍👦 + 2 Niños</button>
+          <button type="button" class="preset-pax-btn" data-adults="4" data-kids="">🧑‍🤝‍🧑 4 Adultos</button>
+        </div>
+
+        <div style="background:var(--bg-subtle); padding:13px; border-radius:15px; border:1px solid var(--border);">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;" class="welcome-3col">
+            <div class="field-group">
+              <label>Adultos</label>
+              <select id="welcomeSelAdults" class="clean-select">
+                <option value="1">1 Adulto</option>
+                <option value="2" selected>2 Adultos</option>
+                <option value="3">3 Adultos</option>
+                <option value="4">4 Adultos</option>
+                <option value="5">5 Adultos</option>
+                <option value="6">6 Adultos</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Agregar Niños</label>
+              <select id="welcomeSelChildren" class="clean-select">
+                <option value="0" selected>0 Niños</option>
+                <option value="1">+ 1 Niño</option>
+                <option value="2">+ 2 Niños</option>
+                <option value="3">+ 3 Niños</option>
+                <option value="4">+ 4 Niños</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Hab. / Camarote</label>
+              <select id="welcomeSelRooms" class="clean-select">
+                <option value="1" selected>1 Habitación</option>
+                <option value="2">2 Habitaciones</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="welcomeChildAgesWrap" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"></div>
+        </div>
+
+        <div class="welcome-cta-stack">
+          <button type="button" class="btn btn-gold" id="btnConfirmWelcomeTravelers" style="width:100%; min-height:50px; font-size:0.9rem; white-space:normal; text-align:center; line-height:1.25; padding:11px 14px;">
+            Ver promociones para estos viajeros en las mejores fechas
+          </button>
+
+          <div class="solo-vuelo-welcome-box">
+            <div class="trip-type-switch" role="group" aria-label="Tipo de vuelo en Solo vuelo">
+              <button type="button" class="trip-type-pill active js-welcome-triptype" data-trip-type="roundtrip">🔄 Ida y vuelta</button>
+              <button type="button" class="trip-type-pill js-welcome-triptype" data-trip-type="oneway">➡️ Solo ida</button>
+            </div>
+            <button type="button" class="btn-welcome-solo-vuelo" id="btnWelcomeSoloVuelo">
+              ✈️ Solo vuelo · Ida y vuelta
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IR DIRECTO A LA PROMOCIÓN VERÍDICA EXACTA -->
+  <div class="modal-backdrop" id="promoCheckoutModal">
+    <div class="modal-card" style="max-width:650px;">
+      <div class="modal-header">
+        <h2 id="promoModalTitle">🎟️ Tu Promoción Verificada</h2>
+        <button class="btn btn-soft" id="btnClosePromoModal" style="min-height:36px; padding:6px 11px;">✕</button>
+      </div>
+      <div id="promoModalBody" style="display:grid; gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELECTOR DE FOTOS POR CIUDAD (8 FOTOS REALES POR CIUDAD + SUBIR PROPIA) -->
+  <div class="modal-backdrop" id="cityPhotoPickerModal">
+    <div class="modal-card" style="max-width:860px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="photoPickerTitle">🖼️ Elige tus Fotos Favoritas por Ciudad</h2>
+          <p style="margin:2px 0 0; font-size:0.78rem; color:var(--text-secondary);">Elige entre 8 fotografías reales para cada ciudad o sube la tuya. Se guardan al instante en tu aplicación.</p>
+        </div>
+        <button class="btn btn-soft" id="btnClosePhotoPicker" style="min-height:36px; padding:6px 11px;">✕</button>
+      </div>
+      <div id="photoPickerBody" style="display:grid; gap:14px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: AGENCIA DE VIAJES NOMAD & COMISIONES DE AFILIADO -->
+  <div class="modal-backdrop" id="agencyAffiliatesModal">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-header">
+        <div>
+          <h2>💼 Alta de Nomad como Agencia y Comisiones</h2>
+          <p style="margin:2px 0 0; font-size:0.78rem; color:var(--text-secondary);">Recibe comisiones en dinero o puntos cada vez que reserven en Expedia, Booking, Trip.com, Skyscanner, Kayak y Cruceros desde tu app.</p>
+        </div>
+        <button class="btn btn-soft" id="btnCloseAgencyModal" style="min-height:36px; padding:6px 11px;">✕</button>
+      </div>
+      <div id="agencyModalBody" style="display:grid; gap:14px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: VER VUELOS / COMPARAR PAQUETE VS SEPARADO -->
+  <div class="modal-backdrop" id="flightsCompareModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="flightsModalTitle">✈️ Vuelos y Opciones de Reserva</h2>
+        <button class="btn btn-soft" id="btnCloseFlightsModal" style="min-height:36px; padding:6px 11px;">✕</button>
+      </div>
+      <div id="flightsModalBody" style="display:grid; gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DESCARGAR / INSTALAR APP EN CELULAR -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-header">
+        <h2>📲 Instalar Nomad en tu Celular</h2>
+        <button class="btn btn-soft" id="btnCloseInstallModal" style="min-height:36px; padding:6px 11px;">✕</button>
+      </div>
+      <div id="installModalBody" style="display:grid; gap:14px; font-size:0.87rem; line-height:1.5;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: REVISAR FECHAS MÁS BARATAS -->
+  <div class="modal-backdrop" id="cheapestDatesModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="cheapestModalTitle">📅 Fechas Más Baratas</h2>
+        <button class="btn btn-soft" id="btnCloseCheapestModal" style="min-height:36px; padding:6px 11px;">✕</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--bg-subtle); border:1px solid var(--border); padding:12px; border-radius:14px; margin-bottom:12px;">
+        <select id="modalMonthSelect" class="clean-select"></select>
+        <select id="modalNightsSelect" class="clean-select">
+          <option value="4" selected>Paquete 4 Días</option>
+          <option value="7">Paquete 7 Días</option>
+          <option value="10">Paquete 10 Días</option>
+          <option value="14">Paquete 14 Días</option>
+        </select>
+        <select id="modalDayPref" class="clean-select" style="grid-column:1 / -1;">
+          <option value="any" selected>Cualquier día más barato</option>
+          <option value="weekend">Salir Jueves o Viernes</option>
+          <option value="midweek">Salir Martes o Miércoles</option>
+        </select>
+        <button class="btn btn-gold" id="btnReRunCheapestModal" style="grid-column:1 / -1;">🔍 Revisar Este Mes</button>
+      </div>
+
+      <div id="cheapestModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPARAR PRECIO EN OTROS PAÍSES / VPN -->
+  <div class="modal-backdrop" id="vpnCompareModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="vpnModalTitle">🌐 Portales por País (VPN)</h2>
+        <button class="btn btn-soft" id="btnCloseVpnCompare" style="min-height:36px; padding:6px 11px;">✕</button>
+      </div>
+      <div id="vpnModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: VIAJEROS Y ALERTAS -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <h2>👥 Viajeros y Preferencias</h2>
+        <button class="btn btn-soft" id="btnCloseSettings" style="min-height:36px; padding:6px 11px;">✕</button>
+      </div>
+
+      <div style="display:grid; gap:14px;">
+        <div style="background:var(--bg-subtle); border:1px solid var(--border); padding:14px; border-radius:15px;">
+          <h3 style="margin:0 0 8px; font-size:0.93rem; color:var(--text-main);">1. ¿Para cuántas personas buscamos? (Incluye Niños)</h3>
+          <p style="margin:0 0 10px; font-size:0.77rem; color:var(--text-secondary);">Aplica a EE.UU., Canadá, Cancún/Cabos, Europa y Cruceros. (Nota: 🇯🇵 Japón se cotiza para Pareja de 2 Adultos).</p>
+          <div class="settings-3col" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+            <div class="field-group">
+              <label>Adultos</label>
+              <select id="selAdults" class="clean-select">
+                <option value="1">1 Adulto</option>
+                <option value="2" selected>2 Adultos</option>
+                <option value="3">3 Adultos</option>
+                <option value="4">4 Adultos</option>
+                <option value="5">5 Adultos</option>
+                <option value="6">6 Adultos</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Niños (0–17 años)</label>
+              <select id="selChildrenCount" class="clean-select">
+                <option value="0" selected>0 Niños</option>
+                <option value="1">+ 1 Niño</option>
+                <option value="2">+ 2 Niños</option>
+                <option value="3">+ 3 Niños</option>
+                <option value="4">+ 4 Niños</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Hab. / Camarotes</label>
+              <select id="selRooms" class="clean-select">
+                <option value="1" selected>1 Habitación</option>
+                <option value="2">2 Habitaciones</option>
+              </select>
+            </div>
+          </div>
+          <div id="childAgesWrap" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"></div>
+        </div>
+
+        <div style="background:var(--bg-subtle); border:1px solid var(--border); padding:14px; border-radius:15px;">
+          <h3 style="margin:0 0 10px; font-size:0.93rem; color:var(--teal-dark);">2. Contacto Opcional</h3>
+          <div class="settings-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="field-group">
+              <label>Tu WhatsApp (con 52)</label>
+              <input type="text" id="cfgWaPhone" class="clean-input" placeholder="521477..." />
+            </div>
+            <div class="field-group">
+              <label>Tu Correo Electrónico</label>
+              <input type="email" id="cfgEmailTo" class="clean-input" placeholder="tucorreo@gmail.com" />
+            </div>
+            <div class="field-group">
+              <label>Presupuesto EE.UU. (MXN)</label>
+              <input type="number" id="cfgUsaMax" class="clean-input" step="1000" value="38000" />
+            </div>
+            <div class="field-group">
+              <label>Presupuesto Europa (MXN)</label>
+              <input type="number" id="cfgEurMax" class="clean-input" step="2000" value="88000" />
+            </div>
+          </div>
+          <input type="hidden" id="cfgWaKey" value="" />
+          <input type="hidden" id="cfgSmtpHost" value="smtp.gmail.com" />
+          <input type="hidden" id="cfgSmtpUser" value="" />
+          <input type="hidden" id="cfgSmtpPass" value="" />
+          <input type="checkbox" id="cfgRadarEnabled" style="display:none;" />
+        </div>
+
+        <button class="btn btn-gold" id="btnSaveSettings" style="width:100%;">💾 Guardar Viajeros y Actualizar Precios</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script src="./photoCatalog.js?v=20"></script>
+  <script src="./app.js?v=20"></script>
+</body>
+</html>
