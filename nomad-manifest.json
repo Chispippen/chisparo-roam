@@ -1,0 +1,33 @@
+{
+  "id": "./nomad-v31",
+  "name": "Nomad",
+  "short_name": "Nomad",
+  "description": "Nomad — Ofertas reales Vuelo + Hotel saliendo de León, Querétaro, Aguascalientes, Monterrey, Guadalajara, CDMX, Puerto Vallarta y Cancún.",
+  "start_url": "./index.html?nomad=v31",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f2ea",
+  "theme_color": "#f6f2ea",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "./icons/nomad-v12-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/nomad-v12-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/nomad-v12-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
