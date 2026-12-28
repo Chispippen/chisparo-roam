@@ -325,6 +325,7 @@ const state = {
   focusSlot: 'short',
   cardSelectedSlot: {},
   cardSelectedHotelIdx: {},
+  openedDealSteps: {},
   dateSelection: 'AUTO',
   filter: 'ALL',
   origin: 'BJX', // SIEMPRE inicia fijo en León, Guanajuato (BJX)
@@ -1940,9 +1941,7 @@ function buildClientOtaLinks({
     ? buildExpediaFlightHotelUrl({ includeSingleHotelId: true })
     : expediaAllPackagesUrl;
   const expediaPackageUrl = expediaAllPackagesUrl;
-  const expediaCbxTijPackageUrl = destination.cbxHack
-    ? buildExpediaFlightHotelUrl({ includeSingleHotelId: false, forceDestId: '3073:tij' })
-    : expediaPackageUrl;
+  const expediaCbxTijPackageUrl = expediaPackageUrl;
 
   const expChildPaxToken = effChildren.length > 0 ? `,children:${effChildren.map(a => `${a}`).join(';')}` : '';
   const expediaRoundTripFlightsUrl = appendUrlParams(
@@ -3258,6 +3257,13 @@ function ensureClientLinksOnDeal(deal) {
         }
 
         const veridicalTotal = flTotal + hotTotal;
+        const isExactLiveVerified = Boolean(
+          liveOverride?.flight?.totalFamilyMxn ||
+            (curOriginCode === cachedDealOrigin &&
+              sDate === pkg._origCachedStartDate &&
+              targetSeatedPax === pkg._origBaseSeatedPax &&
+              effRooms === 1)
+        );
 
         pkg.hotel = {
           ...basePkgHotel,
@@ -3280,7 +3286,8 @@ function ensureClientLinksOnDeal(deal) {
           separateTotalMxn: veridicalTotal,
           estimatedBundlePackageMxn: veridicalTotal,
           perPersonPackageMxn: Math.round(veridicalTotal / Math.max(1, totalPax)),
-          bundleDiscountMxn: 0
+          bundleDiscountMxn: 0,
+          isExactLiveVerified
         };
       }
 
@@ -3532,11 +3539,8 @@ function openPromoCheckoutModal(destId, slot) {
         ${renderPriceThermometerHtml(modalThermo, true)}
 
         <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:12px;">
-          <a class="btn btn-gold" href="${links.kiwiFlightsUrl || exactFlightLink}" target="_blank" rel="noopener" style="grid-column:1 / -1; min-height:46px; font-size:0.87rem; white-space:normal; text-align:center;">
-            🟢 Ver Vuelo Exacto en Kiwi.com · ${modeShortTag} ${dispFlTotal ? `(${fmtMxn(dispFlTotal)})` : ''} →
-          </a>
-          <a class="btn btn-green" href="${links.aviasalesFlightsUrl || exactFlightLink}" target="_blank" rel="noopener" style="font-size:0.79rem;">
-            🟦 Aviasales (${modeShortTag})
+          <a class="btn btn-gold" href="${exactFlightLink}" target="_blank" rel="noopener" style="grid-column:1 / -1; min-height:46px; font-size:0.87rem; white-space:normal; text-align:center;">
+            ✈️ Abrir Vuelo Exacto en Google Flights · ${modeShortTag} ${dispFlTotal ? `(${fmtMxn(dispFlTotal)})` : ''} ↗
           </a>
           <a class="btn btn-soft" href="${links.skyscannerFlightsUrl}" target="_blank" rel="noopener" style="font-size:0.79rem;">
             🟦 Skyscanner (${modeShortTag})
@@ -3544,14 +3548,17 @@ function openPromoCheckoutModal(destId, slot) {
           <a class="btn btn-soft" href="${links.kayakFlightsUrl}" target="_blank" rel="noopener" style="font-size:0.79rem;">
             🟧 Kayak (${modeShortTag})
           </a>
+          <a class="btn btn-soft" href="${links.kiwiFlightsUrl || exactFlightLink}" target="_blank" rel="noopener" style="font-size:0.79rem;">
+            🟢 Kiwi.com (${modeShortTag})
+          </a>
+          <a class="btn btn-soft" href="${links.aviasalesFlightsUrl || exactFlightLink}" target="_blank" rel="noopener" style="font-size:0.79rem;">
+            🟦 Aviasales (${modeShortTag})
+          </a>
           <a class="btn btn-soft" href="${links.tripFlightsUrl}" target="_blank" rel="noopener" style="font-size:0.79rem;">
             🟦 Trip.com (${modeShortTag})
           </a>
           <a class="btn btn-soft" href="${links.expediaFlightsUrl}" target="_blank" rel="noopener" style="font-size:0.79rem;">
             🟨 Expedia (${modeShortTag})
-          </a>
-          <a class="btn btn-soft" href="${exactFlightLink}" target="_blank" rel="noopener" style="font-size:0.79rem;">
-            ✈️ Google Flights
           </a>
         </div>
       </div>
@@ -3560,16 +3567,16 @@ function openPromoCheckoutModal(destId, slot) {
         !isSingleLeg
           ? `<div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:16px; padding:14px;">
                <div style="font-size:0.75rem; font-weight:800; color:var(--text-main); text-transform:uppercase;">
-                 🏨 ¿También quieres agregar hotel en ${d.city.split(',')[0]}?
+                 🏨 Paso 2 (en otra página · Booking.com) · ¿Agregar hotel en ${d.city.split(',')[0]}?
                </div>
                <div style="font-size:0.79rem; color:var(--text-secondary); margin:4px 0 10px;">
-                 ${h?.name ? `Hotel detectado: <strong>${hotelName}</strong> (${p?.hotelRoomBaseMxn ? `${fmtMxn(p.hotelRoomBaseMxn)} en página + ${fmtMxn(p.hotelTaxesMxn)} imp.` : p?.hotelTotalMxn ? fmtMxn(p.hotelTotalMxn) : ''})` : 'Consulta hoteles céntricos para estas mismas fechas:'}
+                 ${h?.name ? `Hotel detectado en Booking.com: <strong>${hotelName}</strong> (${p?.hotelRoomBaseMxn ? `${fmtMxn(p.hotelRoomBaseMxn)} en página + ${fmtMxn(p.hotelTaxesMxn)} imp.` : p?.hotelTotalMxn ? fmtMxn(p.hotelTotalMxn) : ''})` : 'Consulta hoteles céntricos para estas mismas fechas:'}
                </div>
                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                 <a class="btn btn-gold" href="${links.hotellookUrl || exactHotelLink}" target="_blank" rel="noopener" style="font-size:0.79rem;">🏨 Comparar Hotel en Hotellook</a>
-                 <a class="btn btn-blue" href="${exactHotelLink}" target="_blank" rel="noopener" style="font-size:0.79rem;">🔷 Booking.com</a>
-                 <a class="btn btn-soft" href="${links.hotelesComUrl}" target="_blank" rel="noopener" style="font-size:0.79rem;">🟥 Hoteles.com</a>
-                 ${!isOj ? `<a class="btn btn-soft" href="${links.tripPackageUrl}" target="_blank" rel="noopener" style="font-size:0.79rem;">🟦 Paquete Trip.com</a>` : ''}
+                 <a class="btn btn-blue" href="${exactHotelLink}" target="_blank" rel="noopener" style="font-size:0.79rem;">🔷 Abrir Hotel Exacto en Booking.com ↗</a>
+                 <a class="btn btn-soft" href="${links.hotelesComUrl}" target="_blank" rel="noopener" style="font-size:0.79rem;">🟥 Hoteles.com ↗</a>
+                 <a class="btn btn-soft" href="${links.hotellookUrl || exactHotelLink}" target="_blank" rel="noopener" style="font-size:0.79rem;">🏨 Hotellook ↗</a>
+                 ${!isOj && !d.cbxHack ? `<a class="btn btn-soft" href="${links.tripPackageUrl}" target="_blank" rel="noopener" style="font-size:0.79rem;">🟦 Paquete Trip.com ↗</a>` : ''}
                </div>
              </div>`
           : ''
@@ -3673,55 +3680,42 @@ function openPromoCheckoutModal(destId, slot) {
 
   const roomBaseVal = p?.hotelRoomBaseMxn || p?.hotelTotalMxn || 0;
   const roomTaxesVal = p?.hotelTaxesMxn || 0;
-  const hotelBreakdownLine = roomTaxesVal > 0
-    ? `${fmtMxn(roomBaseVal)} en Booking + ${fmtMxn(roomTaxesVal)} imp./cargos (${fmtMxn(p.hotelTotalMxn)} total)`
-    : `${fmtMxn(p?.hotelTotalMxn || 0)} imp. incl.`;
+  const stepFlKey = `${d.id}_${slot}_flight`;
+  const stepHtKey = `${d.id}_${slot}_hotel`;
+  const flWasOpened = Boolean(state.openedDealSteps?.[stepFlKey]);
+  const htWasOpened = Boolean(state.openedDealSteps?.[stepHtKey]);
+  const primaryModalFlightUrl = hasCustomRetModal ? links.skyscannerFlightsUrl : exactFlightLink;
+  const primaryModalFlightPortal = hasCustomRetModal ? 'Skyscanner' : 'Google Flights';
 
   const customReturnNoticeHtml = hasCustomRetModal
     ? `<div style="background:#fffbeb; border:1.5px solid #f59e0b; color:#92400e; border-radius:12px; padding:9px 12px; font-size:0.78rem; line-height:1.38;">
-         🛬 <strong>Regreso personalizado activo:</strong> Sales de <strong>${origInfo.shortCity} (${origInfo.code})</strong> hacia <strong>${destAirportCode}</strong> y regresas a <strong>${retToCityShortModal} (${effRetToModal})</strong>. Para esa ruta multidestino usa <strong>Expedia Vuelo Multidestino + Hotel</strong> o el <strong>Paso 1 y Paso 2</strong> abajo.
+         🛬 <strong>Regreso personalizado activo:</strong> Sales de <strong>${origInfo.shortCity} (${origInfo.code})</strong> hacia <strong>${destAirportCode}</strong> y regresas a <strong>${retToCityShortModal} (${effRetToModal})</strong>. Abre abajo <strong>1° tu Vuelo</strong> y <strong>2° tu Hotel</strong> en pestañas separadas sin salir de aquí.
        </div>`
     : '';
 
-  const expediaTopBoxHtml = `
-    <div style="background:linear-gradient(135deg, #fffdf2 0%, #fef9c3 100%); border:2px solid #eab308; border-radius:16px; padding:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <span style="font-size:0.73rem; font-weight:900; color:#854d0e; text-transform:uppercase; letter-spacing:0.02em;">
-          ⭐ Sugerencia #1 Más Económica · Paquete Vuelo + Hotel
-        </span>
-        <span class="economical-rank-pill">💰 Ordenado por menor precio</span>
-      </div>
-      <div style="font-size:0.8rem; color:#713f12; margin-bottom:9px; line-height:1.36;">
-        ${
-          hasCustomRetModal
-            ? `Como elegiste regresar a <strong>${retToCityShortModal} (${effRetToModal})</strong>, abre tu vuelo multidestino (${origInfo.code}→${destAirportCode} y ${destAirportCode}→${effRetToModal}) + hotel económico en Expedia:`
-            : `Los paquetes <strong>Vuelo + Hotel juntos en Expedia</strong> aplican descuento especial de paquete sobre la habitación y suelen ser la opción más económica y cómoda en 1 solo pago.`
-        }
-      </div>
-      ${
-        hasCustomRetModal
-          ? `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
-               <a class="btn btn-gold" href="${links.expediaFlightsUrl}" target="_blank" rel="noopener" style="min-height:44px; font-size:0.81rem; text-align:center;">
-                 🟨 1. Expedia Vuelo (${origInfo.code}→${destAirportCode}→${effRetToModal}) ↗
-               </a>
-               <a class="btn btn-green" href="${links.expediaStandaloneHotelUrl}" target="_blank" rel="noopener" style="min-height:44px; font-size:0.81rem; text-align:center;">
-                 🟨 2. Expedia Hotel Más Económico ↗
-               </a>
-             </div>`
-          : `<a class="btn btn-gold" href="${expediaPrimaryHref}" target="_blank" rel="noopener" style="width:100%; min-height:46px; font-size:0.86rem; font-weight:800; white-space:normal; text-align:center; margin-bottom:8px;">
-               🟨 Ver Paquetes Más Económicos en Expedia (Vuelo + Hotel) ↗
-             </a>`
-      }
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px; margin-top:${hasCustomRetModal ? '8px' : '0'};">
-        <a class="btn btn-soft" href="${hasCustomRetModal ? links.tripFlightsUrl : links.tripPackageUrl}" target="_blank" rel="noopener" style="background:#ffffff; font-size:0.78rem; white-space:normal; text-align:center;">
-          🟦 ${hasCustomRetModal ? `Trip.com Vuelo a ${effRetToModal}` : `Trip.com Paquete (Incluye Viva/Volaris)`} ↗
-        </a>
-        <a class="btn btn-soft" href="${hasCustomRetModal ? links.despegarFlightsUrl : links.despegarPackageUrl}" target="_blank" rel="noopener" style="background:#ffffff; font-size:0.78rem; white-space:normal; text-align:center;">
-          🟪 ${hasCustomRetModal ? `Despegar Multidestino` : `Despegar Paquete`} ↗
-        </a>
-      </div>
-    </div>
-  `;
+  const optionalAllInOneAgencyHtml = d.cbxHack
+    ? `<div style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:13px; padding:10px 12px; font-size:0.77rem; line-height:1.38;">
+         💡 <strong>¿Por qué esta oferta de San Diego es tan económica?</strong> Porque en el <strong>Paso 1</strong> vuelas nacional a <strong>Tijuana (${origInfo.code} ↔ TIJ)</strong> y en el <strong>Paso 2</strong> reservas tu hotel en <strong>San Diego, EE.UU.</strong> (un paquete volando directo al aeropuerto internacional <code>SAN</code> en Expedia cuesta más del doble).
+       </div>`
+    : `<div style="background:var(--bg-subtle); border:1px dashed var(--border-strong); border-radius:14px; padding:11px 13px;">
+         <div style="font-size:0.73rem; font-weight:800; color:var(--text-main);">
+           💼 Opción alternativa · Cotizar Vuelo + Hotel juntos en una sola agencia
+         </div>
+         <div style="font-size:0.74rem; color:var(--text-secondary); margin:3px 0 8px; line-height:1.34;">
+           Nota importante: el precio total de arriba (<strong>${p ? fmtMxn(p.estimatedBundlePackageMxn) : ''}</strong>) corresponde exactamente a sumar <strong>Paso 1 (${primaryModalFlightPortal}) + Paso 2 (Booking.com)</strong>. En paquetes todo-en-uno de Expedia o Trip.com la tarifa cambia según su propio inventario:
+         </div>
+         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:7px;">
+           <a class="btn btn-soft" href="${hasCustomRetModal ? links.expediaFlightsUrl : expediaPrimaryHref}" target="_blank" rel="noopener" style="font-size:0.77rem; text-align:center;">
+             🟨 Comparar en Expedia ↗
+           </a>
+           <a class="btn btn-soft" href="${hasCustomRetModal ? links.tripFlightsUrl : links.tripPackageUrl}" target="_blank" rel="noopener" style="font-size:0.77rem; text-align:center;">
+             🟦 Comparar en Trip.com ↗
+           </a>
+           <a class="btn btn-soft" href="${hasCustomRetModal ? links.despegarFlightsUrl : links.despegarPackageUrl}" target="_blank" rel="noopener" style="font-size:0.77rem; text-align:center;">
+             🟪 Comparar en Despegar ↗
+           </a>
+         </div>
+       </div>`;
 
   bodyEl.innerHTML = `
     ${originBanner}
@@ -3731,75 +3725,87 @@ function openPromoCheckoutModal(destId, slot) {
     ${modalBargainHtml}
     ${renderPromoCountdownHtml(`${d.id}_${slot}`, modalThermo?.diffPct || 0)}
 
-    ${expediaTopBoxHtml}
-
-    <div style="background:#f4faf8; border:1.5px solid var(--teal); border-radius:16px; padding:15px;">
+    <div style="background:#f4faf8; border:2px solid var(--teal); border-radius:16px; padding:15px;">
       <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;">
         <div>
-          <div style="font-size:0.72rem; font-weight:800; color:var(--teal); text-transform:uppercase; letter-spacing:0.03em;">
-            ✅ Desglose Verificado Vuelo + Hotel (${paxSummary})
+          <div style="font-size:0.73rem; font-weight:900; color:var(--teal-dark); text-transform:uppercase; letter-spacing:0.03em;">
+            ${p?.isExactLiveVerified !== false ? '✅ Oferta Real Desglosada en 2 Páginas' : `📊 Tarifa Estimada desde ${origInfo.shortCity} (Verifica en Paso 1 y 2)`} · ${paxSummary}
           </div>
           <div style="font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:2px;">
-            ${p ? `${fmtMxn(p.estimatedBundlePackageMxn)} MXN` : 'Ver tarifa en vivo'}
+            ${p ? `${p.isExactLiveVerified === false ? '~' : ''}${fmtMxn(p.estimatedBundlePackageMxn)} MXN` : 'Ver tarifa en vivo'}
           </div>
-          ${p ? `<div style="font-size:0.77rem; font-weight:700; color:var(--teal-dark); margin-top:2px;">✈️ Vuelo ${fmtMxn(p.flightTotalMxn)} + 🏨 Habitación ${fmtMxn(roomBaseVal)}${roomTaxesVal > 0 ? ` (+ ${fmtMxn(roomTaxesVal)} imp./cargos)` : ' (imp. incl.)'}</div>` : ''}
+          ${p ? `<div style="font-size:0.78rem; font-weight:700; color:var(--teal-dark); margin-top:2px;">= 1️⃣ Vuelo ${fmtMxn(p.flightTotalMxn)} (${primaryModalFlightPortal}) + 2️⃣ Hotel ${fmtMxn(p.hotelTotalMxn)} (Booking.com)</div>` : ''}
         </div>
         ${p ? `<div style="font-size:0.82rem; font-weight:700; color:var(--teal-dark); background:#ffffff; padding:4px 10px; border-radius:999px; border:1px solid rgba(14,116,112,0.2);">${fmtMxn(p.perPersonPackageMxn)} MXN p/p</div>` : ''}
       </div>
 
+      <div style="margin-top:6px; font-size:0.76rem; color:var(--text-secondary); background:#ffffff; border:1px solid #d5e6e2; border-radius:10px; padding:7px 10px; line-height:1.35;">
+        👆 <strong>Cómo reservar este precio exacto sin salir de Nomad:</strong> el vuelo y el hotel están en <strong>2 páginas distintas</strong>. Haz clic primero en <strong>1️⃣ Abrir Vuelo</strong> y enseguida en <strong>2️⃣ Abrir Hotel</strong> (ambos se abren en otra pestaña sin cerrar esta ventana).
+      </div>
+
       ${renderPriceThermometerHtml(modalThermo, true)}
 
-      <div style="display:grid; gap:9px; margin-top:12px;">
-        <div style="background:#ffffff; border:1.5px solid rgba(14,116,112,0.28); border-radius:12px; padding:11px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div style="min-width:0; flex:1;">
-            <div style="font-size:0.71rem; font-weight:800; color:var(--teal-dark);">PASO 1 · VUELO ${hasCustomRetModal ? `IDA Y REGRESO A ${effRetToModal}` : 'REDONDO EXACTO'} (${paxSummary.toUpperCase()})</div>
-            <div style="font-size:0.85rem; font-weight:700; color:var(--text-main);">
-              ✈️ ${
-                hasCustomRetModal
-                  ? `Ida: ${origInfo.code} → ${destAirportCode} · Regreso: ${destAirportCode} → ${effRetToModal}`
-                  : f
-                  ? `${f.airline} · ${origInfo.code} ↔ ${destAirportCode} (${f.stops || 'Redondo'})`
-                  : `${origInfo.code} ↔ ${destAirportCode}`
-              }
-            </div>
+      <div style="display:grid; gap:10px; margin-top:12px;">
+        <div class="two-page-step-card ${flWasOpened ? 'is-opened' : ''}" id="modalStepCardFlight">
+          <div class="two-page-step-top">
+            <span class="two-page-step-kicker">1️⃣ PÁGINA 1 · OFERTA DEL VUELO (${paxSummary.toUpperCase()})</span>
+            <span class="two-page-step-portal-badge">✈️ Fuente: ${primaryModalFlightPortal}</span>
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            ${p && !hasCustomRetModal ? `<strong style="font-size:0.98rem; color:var(--teal-dark);">${fmtMxn(p.flightTotalMxn)}</strong>` : ''}
-            <a class="btn btn-gold js-step-flight" href="${hasCustomRetModal ? links.skyscannerFlightsUrl : (links.kiwiFlightsUrl || exactFlightLink)}" target="_blank" rel="noopener" style="min-height:38px; padding:7px 12px; font-size:0.8rem;">${hasCustomRetModal ? '🟦 Skyscanner Vuelo ↗' : '🟢 Kiwi.com Vuelo ↗'}</a>
-            <a class="btn btn-soft" href="${links.aviasalesFlightsUrl || exactFlightLink}" target="_blank" rel="noopener" style="min-height:38px; padding:7px 11px; font-size:0.79rem;">🟦 Aviasales ↗</a>
-          </div>
-        </div>
-
-        <div style="background:#ffffff; border:1.5px solid rgba(14,116,112,0.28); border-radius:12px; padding:11px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div style="min-width:0; flex:1;">
-            <div style="font-size:0.71rem; font-weight:800; color:var(--teal-dark);">PASO 2 · HABITACIÓN ECONÓMICA SELECCIONADA (${pkg.nights} NOCHES · ${paxSummary.toUpperCase()})</div>
-            <div style="font-size:0.85rem; font-weight:700; color:var(--text-main);">
-              🏨 ${hotelName} ${h?.rating ? `(${h.rating}/5)` : ''}
-            </div>
+          <div class="two-page-step-name">
             ${
-              roomTaxesVal > 0
-                ? `<div style="font-size:0.72rem; color:var(--text-secondary); margin-top:2px;">
-                     Tarifa estimada: <strong>${fmtMxn(roomBaseVal)}</strong> + ${fmtMxn(roomTaxesVal)} de impuestos y cargos (${fmtMxn(p.hotelTotalMxn)} total)
-                   </div>`
-                : ''
+              hasCustomRetModal
+                ? `Ida: ${origInfo.code} → ${destAirportCode} · Regreso: ${destAirportCode} → ${effRetToModal}`
+                : f
+                ? `${f.airline} · ${origInfo.code} ↔ ${destAirportCode} (${f.stops || 'Redondo'})`
+                : `${origInfo.code} ↔ ${destAirportCode}`
             }
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            ${p ? `<strong style="font-size:0.98rem; color:var(--teal-dark);">${fmtMxn(roomBaseVal)}</strong>` : ''}
-            <a class="btn btn-gold js-step-hotel" href="${links.hotellookUrl || exactHotelLink}" target="_blank" rel="noopener" style="min-height:38px; padding:7px 12px; font-size:0.8rem;">🏨 Hotellook ↗</a>
-            <a class="btn btn-soft" href="${exactHotelLink}" target="_blank" rel="noopener" style="min-height:38px; padding:7px 11px; font-size:0.79rem;">🔷 Booking.com ↗</a>
+          <div class="two-page-step-sub">
+            🗓️ ${formatShortRange(pkg.startDate, pkg.endDate)} (${pkg.nights} días) ${p && !hasCustomRetModal ? `· Tarifa aérea detectada: <strong>${fmtMxn(p.flightTotalMxn)} MXN</strong>` : ''}
+          </div>
+          <a class="two-page-step-cta ${flWasOpened ? 'was-clicked' : ''} js-step-flight" href="${primaryModalFlightUrl}" target="_blank" rel="noopener" data-step-key="${stepFlKey}">
+            ${flWasOpened ? `✅ 1. Vuelo abierto en ${primaryModalFlightPortal} (volver a abrir ↗)` : `1️⃣ Abrir Oferta del Vuelo ${p && !hasCustomRetModal ? `(${fmtMxn(p.flightTotalMxn)}) ` : ''}en ${primaryModalFlightPortal} ↗`}
+          </a>
+          <div class="two-page-alt-row">
+            <span>O comparar este vuelo en:</span>
+            <a class="two-page-alt-link" href="${links.skyscannerFlightsUrl}" target="_blank" rel="noopener">Skyscanner ↗</a>
+            <a class="two-page-alt-link" href="${links.kayakFlightsUrl}" target="_blank" rel="noopener">Kayak ↗</a>
+            <a class="two-page-alt-link" href="${links.kiwiFlightsUrl || exactFlightLink}" target="_blank" rel="noopener">Kiwi.com ↗</a>
+            <a class="two-page-alt-link" href="${links.tripFlightsUrl}" target="_blank" rel="noopener">Trip.com ↗</a>
+          </div>
+        </div>
+
+        <div class="two-page-step-card ${htWasOpened ? 'is-opened' : flWasOpened ? 'is-next-focus' : ''}" id="modalStepCardHotel">
+          <div class="two-page-step-top">
+            <span class="two-page-step-kicker">2️⃣ PÁGINA 2 (OTRA PÁGINA) · OFERTA DEL HOTEL (${pkg.nights} NOCHES)</span>
+            <span class="two-page-step-portal-badge is-hotel-portal">🔷 Fuente: Booking.com</span>
+          </div>
+          <div class="two-page-step-name">
+            🏨 ${hotelName} ${h?.rating ? `(${h.rating}/5)` : ''}
+          </div>
+          <div class="two-page-step-sub">
+            ${
+              p
+                ? roomTaxesVal > 0
+                  ? `Tarifa en Booking.com: <strong>${fmtMxn(roomBaseVal)}</strong> + ${fmtMxn(roomTaxesVal)} de impuestos/cargos (<strong>${fmtMxn(p.hotelTotalMxn)} MXN total</strong>)`
+                  : `Estancia completa: <strong>${fmtMxn(p.hotelTotalMxn)} MXN</strong> (impuestos incluidos)`
+                : `Fechas pre-cargadas: ${formatShortRange(pkg.startDate, pkg.endDate)}`
+            }
+          </div>
+          <a class="two-page-step-cta is-hotel-cta ${htWasOpened ? 'was-clicked' : ''} js-step-hotel" href="${exactHotelLink}" target="_blank" rel="noopener" data-step-key="${stepHtKey}">
+            ${htWasOpened ? '✅ 2. Hotel abierto en Booking.com (volver a abrir ↗)' : `2️⃣ Abrir Oferta del Hotel ${p ? `(${fmtMxn(roomBaseVal)}${roomTaxesVal > 0 ? ` + ${fmtMxn(roomTaxesVal)} imp.` : ''}) ` : ''}en Booking.com ↗`}
+          </a>
+          <div class="two-page-alt-row">
+            <span>O comparar este hotel en:</span>
+            <a class="two-page-alt-link" href="${links.hotelesComUrl}" target="_blank" rel="noopener">Hoteles.com ↗</a>
+            <a class="two-page-alt-link" href="${links.expediaStandaloneHotelUrl}" target="_blank" rel="noopener">Expedia Hotel ↗</a>
+            <a class="two-page-alt-link" href="${links.hotellookUrl || exactHotelLink}" target="_blank" rel="noopener">Hotellook ↗</a>
           </div>
         </div>
       </div>
-
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:11px;">
-        <a class="trusted-bm-chip" href="${links.skyscannerFlightsUrl}" target="_blank" rel="noopener">🟦 Vuelo en Skyscanner</a>
-        <a class="trusted-bm-chip" href="${links.kayakFlightsUrl}" target="_blank" rel="noopener">🟧 Vuelo en Kayak</a>
-        <a class="trusted-bm-chip" href="${exactFlightLink}" target="_blank" rel="noopener">✈️ Google Flights</a>
-        <a class="trusted-bm-chip" href="${links.hotelesComUrl}" target="_blank" rel="noopener">🟥 Hoteles.com</a>
-        <a class="trusted-bm-chip" href="${links.exactHotelPricesUrl}" target="_blank" rel="noopener">🔎 Google Hotels</a>
-      </div>
     </div>
+
+    ${optionalAllInOneAgencyHtml}
 
     ${expStepHtml}
 
@@ -3807,10 +3813,23 @@ function openPromoCheckoutModal(destId, slot) {
   `;
 
   bodyEl.querySelector('.js-step-flight')?.addEventListener('click', (e) => {
-    e.currentTarget.textContent = '✓ Vuelo abierto ↗';
+    state.openedDealSteps[stepFlKey] = true;
+    e.currentTarget.classList.add('was-clicked');
+    e.currentTarget.textContent = `✅ 1. Vuelo abierto en ${primaryModalFlightPortal} (volver a abrir ↗)`;
+    bodyEl.querySelector('#modalStepCardFlight')?.classList.add('is-opened');
+    if (!state.openedDealSteps[stepHtKey]) {
+      bodyEl.querySelector('#modalStepCardHotel')?.classList.add('is-next-focus');
+    }
+    renderDealsGrid(getCardsForCurrentView());
   });
   bodyEl.querySelector('.js-step-hotel')?.addEventListener('click', (e) => {
-    e.currentTarget.textContent = '✓ Hotel abierto ↗';
+    state.openedDealSteps[stepHtKey] = true;
+    e.currentTarget.classList.add('was-clicked');
+    e.currentTarget.textContent = '✅ 2. Hotel abierto en Booking.com (volver a abrir ↗)';
+    const htCard = bodyEl.querySelector('#modalStepCardHotel');
+    htCard?.classList.remove('is-next-focus');
+    htCard?.classList.add('is-opened');
+    renderDealsGrid(getCardsForCurrentView());
   });
   bodyEl.querySelectorAll('a[target="_blank"]').forEach((aEl) => {
     if (!aEl.classList.contains('btn-wa-deal-share')) {
@@ -5214,12 +5233,11 @@ function openFlightsAndSeparateModal(destId, slot) {
         ${flightRowsHtml}
       </div>
       <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;">
-        <a class="btn btn-gold" href="${links.kiwiFlightsUrl || links.exactFlightDealUrl}" target="_blank" rel="noopener" style="font-size:0.78rem;">🟢 Kiwi.com (${modeTag})</a>
-        <a class="btn btn-green" href="${links.aviasalesFlightsUrl || links.exactFlightDealUrl}" target="_blank" rel="noopener" style="font-size:0.78rem;">🟦 Aviasales (${modeTag})</a>
+        <a class="btn btn-gold" href="${links.exactFlightDealUrl}" target="_blank" rel="noopener" style="grid-column:1 / -1; font-size:0.8rem;">✈️ 1. Abrir Vuelo Exacto en Google Flights (${modeTag}) ↗</a>
         <a class="btn btn-soft" href="${links.skyscannerFlightsUrl}" target="_blank" rel="noopener" style="font-size:0.77rem;">🟦 Skyscanner (${modeTag})</a>
         <a class="btn btn-soft" href="${links.kayakFlightsUrl}" target="_blank" rel="noopener" style="font-size:0.77rem;">🟧 Kayak (${modeTag})</a>
+        <a class="btn btn-soft" href="${links.kiwiFlightsUrl || links.exactFlightDealUrl}" target="_blank" rel="noopener" style="font-size:0.77rem;">🟢 Kiwi.com (${modeTag})</a>
         <a class="btn btn-soft" href="${links.tripFlightsUrl}" target="_blank" rel="noopener" style="font-size:0.77rem;">🟦 Trip.com (${modeTag})</a>
-        <a class="btn btn-soft" href="${links.exactFlightDealUrl}" target="_blank" rel="noopener" style="font-size:0.77rem;">✈️ Google Flights</a>
       </div>
     </div>
 
@@ -5228,11 +5246,10 @@ function openFlightsAndSeparateModal(destId, slot) {
         ? ''
         : `<div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:15px; padding:13px;">
             <div style="font-size:0.76rem; font-weight:800; color:var(--text-main); text-transform:uppercase; margin-bottom:7px;">
-              🏨 Hotel Seleccionado: "${hotelName}" ${p ? `(${p.hotelRoomBaseMxn ? `${fmtMxn(p.hotelRoomBaseMxn)} + ${fmtMxn(p.hotelTaxesMxn)} imp.` : `${fmtMxn(p.hotelTotalMxn)} MXN`})` : ''}
+              🏨 2. Oferta del Hotel (en otra página · Booking.com): "${hotelName}" ${p ? `(${p.hotelRoomBaseMxn ? `${fmtMxn(p.hotelRoomBaseMxn)} + ${fmtMxn(p.hotelTaxesMxn)} imp.` : `${fmtMxn(p.hotelTotalMxn)} MXN`})` : ''}
             </div>
             <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;">
-              <a class="btn btn-gold" href="${links.hotellookUrl || links.bookingExactHotelUrl}" target="_blank" rel="noopener" style="font-size:0.78rem;">🏨 Hotellook</a>
-              <a class="btn btn-blue" href="${links.bookingExactHotelUrl}" target="_blank" rel="noopener" style="font-size:0.77rem;">🔷 Booking.com</a>
+              <a class="btn btn-blue" href="${links.bookingExactHotelUrl}" target="_blank" rel="noopener" style="grid-column:1 / -1; font-size:0.8rem;">🔷 2. Abrir Hotel Exacto en Booking.com ↗</a>
               <a class="btn btn-soft" href="${links.hotelesComUrl}" target="_blank" rel="noopener" style="font-size:0.77rem;">🟥 Hoteles.com</a>
               <a class="btn btn-soft" href="${links.expediaStandaloneHotelUrl}" target="_blank" rel="noopener" style="font-size:0.77rem;">🟨 Expedia Hotel</a>
             </div>
@@ -5718,16 +5735,22 @@ function launchCardMiniOta(destId, slot, otaKey) {
 
   if (otaKey === 'hoteles') {
     window.open(links.hotelesComUrl, '_blank', 'noopener');
+  } else if (otaKey === 'google') {
+    window.open(links.exactFlightDealUrl, '_blank', 'noopener');
   } else if (otaKey === 'trip') {
-    window.open(links.hasDiffReturnTo ? links.tripFlightsUrl : links.tripPackageUrl, '_blank', 'noopener');
+    if (d.cbxHack) {
+      window.open(links.tripFlightsUrl, '_blank', 'noopener');
+    } else {
+      window.open(links.hasDiffReturnTo ? links.tripFlightsUrl : links.tripPackageUrl, '_blank', 'noopener');
+    }
   } else if (otaKey === 'expedia') {
-    if (links.hasDiffReturnTo) {
+    if (links.hasDiffReturnTo || d.cbxHack) {
       openPromoCheckoutModal(destId, slot);
     } else {
       window.open(links.expediaDirectHotelPackageUrl || links.expediaPackageUrl, '_blank', 'noopener');
     }
   } else if (otaKey === 'despegar') {
-    window.open(links.hasDiffReturnTo ? links.despegarFlightsUrl : links.despegarPackageUrl, '_blank', 'noopener');
+    window.open(links.hasDiffReturnTo || d.cbxHack ? links.despegarFlightsUrl : links.despegarPackageUrl, '_blank', 'noopener');
   } else if (otaKey === 'skyscanner') {
     window.open(links.skyscannerFlightsUrl, '_blank', 'noopener');
   } else if (otaKey === 'kayak') {
@@ -6065,55 +6088,131 @@ function renderDealsGrid(cards, extraBudgetCruises = []) {
         : activePkg?.pricing?.estimatedBundlePackageMxn;
       const activePriceLabel = activeMainVal ? ` (${fmtMxn(activeMainVal)})` : '';
 
-      const otaHeaderTxt = isRetOnly
-        ? '✈️ Comprar vuelo solo vuelta en:'
+      const cardLinks = activePkg?.otaLinks || {};
+      const exactCardFlightUrl = hasCustomRetTo
+        ? (cardLinks.skyscannerFlightsUrl || cardLinks.exactFlightDealUrl || '#')
+        : isRetOnly
+        ? (cardLinks.returnOnlyFlightDealUrl || cardLinks.exactFlightDealUrl || '#')
         : isOj
-        ? `✈️ Vuelo ida + regreso vía ${retFromCode} en:`
+        ? (cardLinks.openJawFlightDealUrl || cardLinks.exactFlightDealUrl || '#')
         : isOw
-        ? '✈️ Comprar vuelo solo ida en:'
-        : isFlightOnly
-        ? '✈️ Comparar vuelo más económico en:'
-        : '📦 Paquete más económico (Sugerido Expedia):';
+        ? (cardLinks.oneWayFlightDealUrl || cardLinks.exactFlightDealUrl || '#')
+        : (cardLinks.roundTripFlightDealUrl || cardLinks.exactFlightDealUrl || '#');
+      const exactCardFlightPortal = hasCustomRetTo ? 'Skyscanner' : 'Google Flights';
+      const exactCardHotelUrl = h?.bookingDirectUrl
+        ? (cardLinks.bookingExactHotelUrl || '#')
+        : (cardLinks.bookingExactHotelUrl || cardLinks.expediaStandaloneHotelUrl || '#');
 
-      const otaMiniButtonsHtml = isFlightOnly
+      const flStepKey = `${d.id}_${selSlot}_flight`;
+      const htStepKey = `${d.id}_${selSlot}_hotel`;
+      const isFlOpened = Boolean(state.openedDealSteps?.[flStepKey]);
+      const isHtOpened = Boolean(state.openedDealSteps?.[htStepKey]);
+      const activeDatesTxt = selSlot === 'long' ? longDatesTxt : shortDatesTxt;
+      const pCard = activePkg?.pricing;
+      const cRoomBase = pCard?.hotelRoomBaseMxn || pCard?.hotelTotalMxn || 0;
+      const cRoomTax = pCard?.hotelTaxesMxn || 0;
+
+      const otaMiniBoxHtml = isFlightOnly
         ? `
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="kiwi"><span class="ota-sq" style="background:#16a34a;"></span><span>Kiwi.com</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="aviasales"><span class="ota-sq" style="background:#0284c7;"></span><span>Aviasales</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="skyscanner"><span class="ota-sq" style="background:#0369a1;"></span><span>Skyscanner</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="kayak"><span class="ota-sq" style="background:#ea580c;"></span><span>Kayak</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="trip"><span class="ota-sq" style="background:#2563eb;"></span><span>Trip.com</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="expedia"><span class="ota-sq" style="background:#eab308;"></span><span>Expedia</span></button>
-          `
+          <div class="ota-mini-box">
+            <div class="ota-mini-header">
+              <span>${isRetOnly ? '✈️ Vuelo solo vuelta (fuente real):' : isOj ? `✈️ Ida + regreso vía ${retFromCode}:` : isOw ? '✈️ Vuelo solo ida (fuente real):' : '✈️ Vuelo redondo (fuente real Google Flights):'}</span>
+              <span>${isRetOnly ? `${destAirportCode}→${effRetToCode}` : isOw ? `${origInfo.code}→${destAirportCode}` : `${activeDaysNum}d · ${origInfo.code}`}</span>
+            </div>
+            <a class="two-page-step-cta ${isFlOpened ? 'was-clicked' : ''} js-card-step-link" href="${exactCardFlightUrl}" target="_blank" rel="noopener" data-dest-id="${d.id}" data-slot="${selSlot}" data-step="flight" data-portal="google" style="margin-bottom:6px;">
+              ${isFlOpened ? `✅ Vuelo abierto en ${exactCardFlightPortal} ↗` : `✈️ Abrir Vuelo Exacto${activeMainVal ? ` (${fmtMxn(activeMainVal)})` : ''} en ${exactCardFlightPortal} ↗`}
+            </a>
+            <div class="ota-mini-grid">
+              <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="skyscanner"><span class="ota-sq" style="background:#0369a1;"></span><span>Skyscanner</span></button>
+              <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="kayak"><span class="ota-sq" style="background:#ea580c;"></span><span>Kayak</span></button>
+              <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="kiwi"><span class="ota-sq" style="background:#16a34a;"></span><span>Kiwi.com</span></button>
+              <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="trip"><span class="ota-sq" style="background:#2563eb;"></span><span>Trip.com</span></button>
+              <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="aviasales"><span class="ota-sq" style="background:#0284c7;"></span><span>Aviasales</span></button>
+              <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="expedia"><span class="ota-sq" style="background:#eab308;"></span><span>Expedia</span></button>
+            </div>
+          </div>
+        `
         : `
-            <button type="button" class="ota-mini-btn ota-expedia-suggested btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="expedia" title="Sugerencia #1 de paquete económico Vuelo + Hotel"><span class="ota-sq" style="background:#eab308;"></span><span>⭐ Expedia Paq.</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="trip"><span class="ota-sq" style="background:#2563eb;"></span><span>Trip.com Paq.</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="hoteles"><span class="ota-sq" style="background:#dc2626;"></span><span>Hoteles.com</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="booking"><span class="ota-sq" style="background:#003b95;"></span><span>Booking</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="kiwi"><span class="ota-sq" style="background:#16a34a;"></span><span>Kiwi Vuelo</span></button>
-            <button type="button" class="ota-mini-btn btn-ota-mini" data-dest-id="${d.id}" data-slot="${selSlot}" data-ota="aviasales"><span class="ota-sq" style="background:#0284c7;"></span><span>Aviasales</span></button>
-          `;
+          <div class="two-page-breakdown-box" data-bd-card="${d.id}_${selSlot}">
+            <div class="two-page-bd-head">
+              <div class="two-page-bd-title">
+                <span>${pCard?.isExactLiveVerified !== false ? '✅ Oferta real en 2 páginas separadas' : `📊 Estimado saliendo de ${origInfo.shortCity}`}</span>
+                <span>${pCard ? `${fmtMxn(pCard.flightTotalMxn)} + ${fmtMxn(pCard.hotelTotalMxn)} = ${fmtMxn(pCard.estimatedBundlePackageMxn)}` : `${activeDaysNum} días`}</span>
+              </div>
+              <div class="two-page-bd-hint">
+                Abre <strong>1° el Vuelo</strong> y enseguida <strong>2° el Hotel</strong> (cada uno abre en otra pestaña sin sacarte de esta página):
+              </div>
+            </div>
 
-      const otaMiniBoxHtml = `
-        <div class="ota-mini-box">
-          <div class="ota-mini-header">
-            <span>${otaHeaderTxt}</span>
-            <span>${isRetOnly ? `${destAirportCode}→${effRetToCode}` : isOw ? `${origInfo.code}→${destAirportCode}` : hasCustomRetTo ? `${origInfo.code}→${destAirportCode}→${effRetToCode}` : `${activeDaysNum}d · ${origInfo.code}`}</span>
+            <div class="two-page-step-card ${isFlOpened ? 'is-opened' : ''}" data-step-wrap="${flStepKey}">
+              <div class="two-page-step-top">
+                <span class="two-page-step-kicker">1️⃣ Página 1 · Oferta del Vuelo</span>
+                <span class="two-page-step-portal-badge">✈️ ${exactCardFlightPortal}</span>
+              </div>
+              <div class="two-page-step-name">
+                ${hasCustomRetTo ? `${origInfo.code}→${destAirportCode} y regreso a ${effRetToCode}` : f ? `${f.airline} · ${f.stops} (${origInfo.code} ↔ ${destAirportCode})` : `${origInfo.code} ↔ ${destAirportCode}`}
+              </div>
+              <div class="two-page-step-sub">
+                🗓️ ${activeDatesTxt} ${pCard ? `· Vuelo redondo: <strong>${fmtMxn(pCard.flightTotalMxn)} MXN</strong>` : ''}
+              </div>
+              <a class="two-page-step-cta ${isFlOpened ? 'was-clicked' : ''} js-card-step-link" href="${exactCardFlightUrl}" target="_blank" rel="noopener" data-dest-id="${d.id}" data-slot="${selSlot}" data-step="flight" data-portal="google">
+                ${isFlOpened ? `✅ 1. Vuelo abierto en ${exactCardFlightPortal} (abrir ↗)` : `1️⃣ Abrir Vuelo${pCard ? ` (${fmtMxn(pCard.flightTotalMxn)})` : ''} en ${exactCardFlightPortal} ↗`}
+              </a>
+              <div class="two-page-alt-row">
+                <span>Comparar vuelo:</span>
+                <a class="two-page-alt-link" href="${cardLinks.skyscannerFlightsUrl || '#'}" target="_blank" rel="noopener">Skyscanner ↗</a>
+                <a class="two-page-alt-link" href="${cardLinks.kayakFlightsUrl || '#'}" target="_blank" rel="noopener">Kayak ↗</a>
+                <a class="two-page-alt-link" href="${cardLinks.kiwiFlightsUrl || exactCardFlightUrl}" target="_blank" rel="noopener">Kiwi ↗</a>
+              </div>
+            </div>
+
+            <div class="two-page-step-card ${isHtOpened ? 'is-opened' : isFlOpened ? 'is-next-focus' : ''}" data-step-wrap="${htStepKey}">
+              <div class="two-page-step-top">
+                <span class="two-page-step-kicker">2️⃣ Página 2 (otra página) · Oferta del Hotel</span>
+                <span class="two-page-step-portal-badge is-hotel-portal">🔷 Booking.com</span>
+              </div>
+              <div class="two-page-step-name">
+                🏨 ${d.cbxHack ? 'San Diego, EE.UU.: ' : ''}${displayHotelName || `Hotel en ${d.hotelCityLabel || d.centerLabel || 'Centro'}`}
+              </div>
+              <div class="two-page-step-sub">
+                ${pCard ? (cRoomTax > 0 ? `<strong>${fmtMxn(cRoomBase)}</strong> en Booking + ${fmtMxn(cRoomTax)} imp. = <strong>${fmtMxn(pCard.hotelTotalMxn)} MXN</strong> (${activeDaysNum} noches)` : `Estancia ${activeDaysNum} noches: <strong>${fmtMxn(pCard.hotelTotalMxn)} MXN</strong> (imp. incl.)`) : `${activeDaysNum} noches · ${activeDatesTxt}`}
+              </div>
+              <a class="two-page-step-cta is-hotel-cta ${isHtOpened ? 'was-clicked' : ''} js-card-step-link" href="${exactCardHotelUrl}" target="_blank" rel="noopener" data-dest-id="${d.id}" data-slot="${selSlot}" data-step="hotel" data-portal="booking">
+                ${isHtOpened ? '✅ 2. Hotel abierto en Booking.com (abrir ↗)' : `2️⃣ Abrir Hotel${pCard ? ` (${fmtMxn(cRoomBase)}${cRoomTax > 0 ? ' + imp.' : ''})` : ''} en Booking.com ↗`}
+              </a>
+              <div class="two-page-alt-row">
+                <span>Comparar hotel:</span>
+                <a class="two-page-alt-link" href="${cardLinks.hotelesComUrl || '#'}" target="_blank" rel="noopener">Hoteles.com ↗</a>
+                <a class="two-page-alt-link" href="${cardLinks.expediaStandaloneHotelUrl || '#'}" target="_blank" rel="noopener">Expedia Hotel ↗</a>
+                <a class="two-page-alt-link" href="${cardLinks.hotellookUrl || exactCardHotelUrl}" target="_blank" rel="noopener">Hotellook ↗</a>
+              </div>
+            </div>
+
+            ${
+              d.cbxHack
+                ? `<div class="two-page-optional-bundle">
+                     <span>💡 <strong>Ahorro Frontera / CBX:</strong> Vuelas barato a Tijuana (TIJ) en el Paso 1 y te hospedas en San Diego en el Paso 2.</span>
+                   </div>`
+                : `<div class="two-page-optional-bundle">
+                     <span>💼 ¿Cotizar paquete junto en otra agencia? (precio distinto):</span>
+                     <span style="display:inline-flex; gap:5px; flex-wrap:wrap;">
+                       <a class="two-page-alt-link" href="${hasCustomRetTo ? (cardLinks.expediaFlightsUrl || '#') : (cardLinks.expediaDirectHotelPackageUrl || cardLinks.expediaPackageUrl || '#')}" target="_blank" rel="noopener">Expedia Paq. ↗</a>
+                       <a class="two-page-alt-link" href="${hasCustomRetTo ? (cardLinks.tripFlightsUrl || '#') : (cardLinks.tripPackageUrl || '#')}" target="_blank" rel="noopener">Trip.com Paq. ↗</a>
+                     </span>
+                   </div>`
+            }
           </div>
-          <div class="ota-mini-grid">
-            ${otaMiniButtonsHtml}
-          </div>
-        </div>
-      `;
+        `;
 
       const primaryBtnText = isRetOnly
-        ? `⬅️ Comprar vuelo de vuelta${activePriceLabel} →`
+        ? `⬅️ Ver opciones de vuelo de vuelta${activePriceLabel} →`
         : isOj
         ? `🔀 Ver vuelo ida + regreso vía ${retFromCode}${activePriceLabel} →`
         : isOw
-        ? `➡️ Comprar vuelo de ida${activePriceLabel} →`
+        ? `➡️ Ver opciones de vuelo de ida${activePriceLabel} →`
         : isFlightOnly
-        ? `✈️ Ir a este vuelo barato${activePriceLabel} →`
-        : `Ver oferta económica de ${activeDaysNum}d${activePriceLabel} →`;
+        ? `✈️ Ver aerolíneas y horarios${activePriceLabel} →`
+        : `🔍 Ver detalle completo de esta oferta de ${activeDaysNum}d${activePriceLabel} →`;
 
       const turkeyWinnerNoticeHtml =
         d.singleWinnerGroup === 'turkey'
@@ -6152,14 +6251,14 @@ function renderDealsGrid(cards, extraBudgetCruises = []) {
             ${dualBoxesHtml}
             ${bargainStripHtml}
             ${thermoHtml}
-            ${hotelDisplayHtml}
+            ${d.allInclusive && !isFlightOnly ? hotelDisplayHtml : isFlightOnly ? hotelDisplayHtml : ''}
 
             <div class="card-primary-cta-wrap">
-              <button type="button" class="btn btn-gold btn-card-main-promo btn-open-exact-promo" data-dest-id="${d.id}" data-slot="${selSlot}">
+              ${otaMiniBoxHtml}
+
+              <button type="button" class="btn btn-soft btn-card-main-promo btn-open-exact-promo" data-dest-id="${d.id}" data-slot="${selSlot}" style="width:100%; font-size:0.79rem; min-height:38px;">
                 ${primaryBtnText}
               </button>
-
-              ${otaMiniBoxHtml}
 
               <div class="card-extra-links">
                 <button type="button" class="link-chip btn-open-dates" data-dest-id="${d.id}" data-days="${activeDaysNum}">📅 Fechas</button>
@@ -6206,6 +6305,40 @@ function renderDealsGrid(cards, extraBudgetCruises = []) {
   grid.querySelectorAll('.btn-ota-mini').forEach((btn) => {
     btn.addEventListener('click', () => {
       launchCardMiniOta(btn.dataset.destId, btn.dataset.slot, btn.dataset.ota);
+    });
+  });
+
+  grid.querySelectorAll('.js-card-step-link').forEach((linkEl) => {
+    linkEl.addEventListener('click', () => {
+      const did = linkEl.dataset.destId;
+      const sl = linkEl.dataset.slot || 'short';
+      const st = linkEl.dataset.step || 'flight';
+      const portal = linkEl.dataset.portal || (st === 'hotel' ? 'booking' : 'google');
+      const stepKey = `${did}_${sl}_${st}`;
+      state.openedDealSteps[stepKey] = true;
+
+      const dealObj = findDealById(did);
+      const pkgObj = dealObj ? getPackageBySlot(dealObj, sl) : null;
+      const amt = st === 'hotel'
+        ? (pkgObj?.pricing?.hotelTotalMxn || 7500)
+        : (pkgObj?.pricing?.flightTotalMxn || 7500);
+      recordOutboundAffiliateRedirect(portal, dealObj?.destination?.city || did, amt);
+
+      linkEl.classList.add('was-clicked');
+      const wrapCard = grid.querySelector(`[data-step-wrap="${stepKey}"]`);
+      wrapCard?.classList.remove('is-next-focus');
+      wrapCard?.classList.add('is-opened');
+
+      if (st === 'flight') {
+        const portalName = linkEl.textContent.includes('Skyscanner') ? 'Skyscanner' : 'Google Flights';
+        linkEl.textContent = `✅ 1. Vuelo abierto en ${portalName} (abrir ↗)`;
+        const htKey = `${did}_${sl}_hotel`;
+        if (!state.openedDealSteps[htKey]) {
+          grid.querySelector(`[data-step-wrap="${htKey}"]`)?.classList.add('is-next-focus');
+        }
+      } else {
+        linkEl.textContent = '✅ 2. Hotel abierto en Booking.com (abrir ↗)';
+      }
     });
   });
 

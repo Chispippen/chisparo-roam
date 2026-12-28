@@ -4652,3 +4652,185 @@ body:not(.is-owner-admin) .photo-pick-btn {
   }
 }
 
+/* ==================== V37: DESGLOSE REAL EN 2 PÁGINAS (1° VUELO + 2° HOTEL EN LA MISMA TARJETA) ==================== */
+.two-page-breakdown-box {
+  background: #f4faf8;
+  border: 1.5px solid rgba(14, 116, 112, 0.34);
+  border-radius: 14px;
+  padding: 10px 11px;
+  display: grid;
+  gap: 8px;
+}
+
+.two-page-bd-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.two-page-bd-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--teal-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.two-page-bd-hint {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.32;
+}
+
+.two-page-step-card {
+  background: #ffffff;
+  border: 1.5px solid #d5e6e2;
+  border-radius: 11px;
+  padding: 9px 10px;
+  display: grid;
+  gap: 6px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.two-page-step-card.is-opened {
+  background: #f0fdf4;
+  border-color: #22c55e;
+}
+
+.two-page-step-card.is-next-focus {
+  border-color: #d8573b;
+  box-shadow: 0 0 0 2px rgba(216, 87, 59, 0.14);
+}
+
+.two-page-step-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.two-page-step-kicker {
+  font-size: 0.67rem;
+  font-weight: 900;
+  color: #0e7470;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.two-page-step-portal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #eef6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.two-page-step-portal-badge.is-hotel-portal {
+  background: #eff6ff;
+  color: #003b95;
+  border-color: #93c5fd;
+}
+
+.two-page-step-name {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.28;
+}
+
+.two-page-step-sub {
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  line-height: 1.28;
+}
+
+.two-page-step-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 0.79rem;
+  font-weight: 800;
+  text-decoration: none;
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.two-page-step-cta:hover {
+  background: var(--accent-hover);
+}
+
+.two-page-step-cta.is-hotel-cta {
+  background: #003b95;
+}
+
+.two-page-step-cta.is-hotel-cta:hover {
+  background: #002b6e;
+}
+
+.two-page-step-cta.was-clicked {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.two-page-alt-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.two-page-alt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 0.67rem;
+  text-decoration: none;
+}
+
+.two-page-alt-link:hover {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+}
+
+.two-page-optional-bundle {
+  background: #faf8f4;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 7px 9px;
+  font-size: 0.69rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+

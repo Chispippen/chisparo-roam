@@ -1,11 +1,11 @@
-const CACHE_NAME = 'nomad-v36';
+const CACHE_NAME = 'nomad-v37';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=36',
-  './photoCatalog.js?v=36',
-  './app.js?v=36',
-  './nomad-manifest.json?v=36',
+  './styles.css?v=37',
+  './photoCatalog.js?v=37',
+  './app.js?v=37',
+  './nomad-manifest.json?v=37',
   './nomad-v12-logo.jpg',
   './assets/nomad-warm-hero.jpg',
   './icons/nomad-v12-180.png',
